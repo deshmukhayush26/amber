@@ -1,0 +1,5 @@
+anthropic>=0.40
+mcp>=1.2,<2
+jsonschema>=4.0
+httpx>=0.24
+pytest>=7
