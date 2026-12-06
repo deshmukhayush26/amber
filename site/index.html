@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amber Computer: try the demo</title>
+<style>
+:root{--bg:#0b1626;--panel:#111f33;--ink:#e8edf3;--mute:#9fb0c3;--gold:#e19b34;--term:#0c0c0c;--cmd:#61d6d6}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:44px;margin:0 0 6px}h2{color:var(--gold);margin:40px 0 12px}
+.sub{color:var(--mute);font-size:18px;margin:0 0 18px}
+.pill{display:inline-block;border:1px solid #2a3d57;border-radius:999px;padding:3px 12px;margin:0 6px 6px 0;color:var(--mute);font-size:14px}
+a{color:var(--gold)}video{width:100%;border-radius:10px;border:1px solid #22344d;background:#000}
+.player{background:var(--panel);border:1px solid #22344d;border-radius:12px;padding:16px}
+.cap{font-size:19px;min-height:58px;margin:0 0 10px}
+.term{background:var(--term);border-radius:8px;padding:14px 16px;height:460px;overflow:auto;font:13.5px/1.45 Consolas,Menlo,monospace;white-space:pre-wrap;color:#ccc}
+.term .c{color:var(--cmd);font-weight:bold}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{background:var(--gold);color:#111;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #3a5272}button:disabled{opacity:.4;cursor:default}
+.n{color:var(--mute)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid #22344d;border-radius:10px;padding:14px}.card b{color:var(--gold)}
+pre.code{background:var(--term);padding:14px;border-radius:8px;overflow:auto;font:13.5px Consolas,monospace}
+.note{color:var(--mute);font-size:14px}
+</style></head><body><div class="wrap">
+<h1>Amber Computer</h1>
+<p class="sub">A general-purpose construction agent that finishes the job, asks before anything irreversible, and never does the same thing twice.</p>
+<span class="pill">Kaya AI Grand Challenge</span><span class="pill">Track 01 &middot; Challenge 1.1</span><span class="pill">Team Caffeine Compilers</span><span class="pill">All data synthetic</span>
+
+<h2>Step through a real run</h2>
+<p class="note">Every command and output below was captured from a real run of the agent (offline test planner, synthetic Project Alpha). Nothing is mocked up.</p>
+<div class="player">
+<p class="cap" id="cap"></p>
+<div class="term" id="term"></div>
+<div class="ctl"><button class="ghost" id="prev">&larr; Back</button><button id="next">Run next step &rarr;</button>
+<button class="ghost" id="all">Show all</button><button class="ghost" id="reset">Restart</button><span class="n" id="n"></span></div>
+</div>
+
+<h2>Demo video</h2>
+<video controls preload="metadata" src="amber_demo.mp4"></video>
+
+<h2>Why you can trust it</h2>
+<div class="grid">
+<div class="card"><b>Asks before anything irreversible</b><br>Every email is held until a person approves it. <code>amber show</code> prints it in full first.</div>
+<div class="card"><b>Survives being killed</b><br>Killed at every crash point: 733/733 runs end in the exact no-crash state, 0 duplicate emails.</div>
+<div class="card"><b>Never makes things up</b><br>Every finding cites sources a tool actually returned, with a confidence score; under 0.60 goes to a human.</div>
+<div class="card"><b>Logs everything</b><br>An append-only audit trail of every tool call, retry, approval and specialist call.</div>
+</div>
+
+<h2>Run it yourself (2 minutes, no API key needed)</h2>
+<pre class="code">git clone https://github.com/deshmukhayush26/amber.git
+cd amber
+python -m venv venv &amp;&amp; venv\Scriptsctivate        # Mac/Linux: source venv/bin/activate
+pip install -e ".[dev]"
+amber init
+amber submit "Chase every late submittal and tell me which ones will delay the project."
+amber pending
+amber approve --all
+amber advance 4
+python -m pytest -q        # 47 tests</pre>
+<p class="note">Add <code>GEMINI_API_KEY=...</code> to a <code>.env</code> file for the LLM planner (free tier). Code and README: <a href="https://github.com/deshmukhayush26/amber">github.com/deshmukhayush26/amber</a></p>
+</div>
+<script>
+const S=[{"cmd": "amber submit \"Chase every late submittal and tell me which ones will delay the project.\"", "out": "J-0001: WAITING  (planner: offline, turns: 14, sim day 0)\n  6 item(s) waiting for you. Run `amber pending`.", "say": "Amber Computer takes a job in plain English and carries it through, safely. Here I ask it to chase late submittals."}, {"cmd": "amber mail", "out": "", "say": "Nothing has been sent yet. Emails can't be undone, so Amber waits for my approval."}, {"cmd": "amber pending", "out": "A-0001 [J-0001] APPROVE? send_email to submittals@ironvale.example.test\n    subject: Submittal S-001 overdue\n    body: Hello Ironvale Switchgear Co.,  Our submittal log shows S-001 (480 V Switchgear: Product data and shop drawings) was due 2026-11-25 and has not been received. C...\n    read it in full: amber show A-0001\nA-0002 [J-0001] APPROVE? send_email to submittals@bluepeak.example.test\n    subject: Submittal S-002 overdue\n    body: Hello Bluepeak Cooling Systems,  Our submittal log shows S-002 (Packaged Chillers: Product data) was due 2026-11-28 and has not been received. Could you confirm...\n    read it in full: amber show A-0002\nA-0003 [J-0001] APPROVE? send_email to submittals@cedarline.example.test\n    subject: Submittal S-003 overdue\n    body: Hello Cedarline Generators,  Our submittal log shows S-003 (Standby Generators: Shop drawings) was due 2026-11-30 and has not been received. Could you confirm t...\n    read it in full: amber show A-0003\nA-0004 [J-0001] APPROVE? send_email to submittals@halcyon.example.test\n    subject: Submittal S-004 overdue\n    body: Hello Halcyon UPS Technologies,  Our submittal log shows S-004 (UPS Modules: Product data) was due 2026-12-01 and has not been received. Could you confirm the d...\n    read it in full: amber show A-0004\nA-0005 [J-0001] APPROVE? send_email to submittals@redfern.example.test\n    subject: Submittal S-005 overdue\n    body: Hello Redfern Busway & Distribution,  Our submittal log shows S-005 (Busway: Product data) was due 2026-12-03 and has not been received. Could you confirm the d...\n    read it in full: amber show A-0005\nA-0006 [J-0001] APPROVE? send_email to submittals@summit.example.test\n    subject: Submittal S-006 overdue\n    body: Hello Summit Transformer Works,  Our submittal log shows S-006 (Medium-Voltage Transformers: Factory test reports) was due 2026-12-04 and has not been received....\n    read it in full: amber show A-0006", "say": "These are the emails it wants to send."}, {"cmd": "amber approve A-0003 --reject --note \"hold this one, I will call Cedarline myself\"", "out": "A-0003: rejected\nJ-0001: WAITING  (planner: offline, turns: 16, sim day 0)\n  5 item(s) waiting for you. Run `amber pending`.", "say": "I can always say no. I reject the Cedarline email; Amber will not send it and escalates instead."}, {"cmd": "amber approve --all --crash-at after_effect:1", "out": "\n*** SIMULATED CRASH at 'after_effect' (hook #2). Process killed. ***", "say": "Now I kill the process at the worst moment: right after an email goes out, before it writes that down."}, {"cmd": "amber mail", "out": "day  0  OUT  to submittals@ironvale.example.test: Submittal S-001 overdue", "say": "One email went out."}, {"cmd": "amber resume", "out": "Resumed: J-0001\nJ-0001: WAITING  (planner: offline, turns: 18, sim day 0)\n  4 item(s) waiting for you. Run `amber pending`.", "say": "It restarts and recovers by itself."}, {"cmd": "amber mail", "out": "day  0  OUT  to submittals@ironvale.example.test: Submittal S-001 overdue", "say": "Still exactly one email. It did not send twice."}, {"cmd": "amber approve --all", "out": "A-0002: executed\nA-0004: executed\nA-0005: executed\nA-0006: executed\nJ-0001: WAITING  (planner: offline, turns: 20, sim day 0)", "say": "Now I approve the rest."}, {"cmd": "amber advance 4", "out": "Simulated day is now 4 (2026-12-11).\n  J-0001: WAITING", "say": "Four days pass. Vendors reply, and Amber updates the log."}, {"cmd": "amber log J-0001   (days 1 to 4)", "out": "[day  1] RESUMED   on new_mail\n[day  1] NOTE      Check whether any vendor has replied.\n[day  1] CALL      read_inbox {\"since_day\": 0} -> ok, 3 sources\n[day  1] NOTE      M-0007 gives a clear date for S-001; record it.\n[day  1] EXECUTED  A-0007 update_submittal\n[day  1] NOTE      M-0008 gives a clear date for S-005; record it.\n[day  1] EXECUTED  A-0008 update_submittal\n[day  1] NOTE      M-0009 gives a clear date for S-006; record it.\n[day  1] EXECUTED  A-0009 update_submittal\n[day  1] NOTE      Blocked on humans and vendors; pause until something changes.\n[day  1] WAITING   Waiting on approvals or vendor replies for S-002, S-004, S-007\n[day  4] RESUMED   on new_mail\n[day  4] NOTE      Check whether any vendor has replied.\n[day  4] CALL      read_inbox {\"since_day\": 0} -> ok, 4 sources\n[day  4] NOTE      M-0010 gives a clear date for S-002; record it.\n[day  4] EXECUTED  A-0010 update_submittal\n[day  4] NOTE      Find the contact for Halcyon UPS Technologies.\n[day  4] CALL      get_vendor {\"name\": \"Halcyon UPS Technologies\"} -> ok, 1 sources\n[day  4] NOTE      S-004 is overdue with no commitment; ask the vendor for a date (needs human approval).\n[day  4] APPROVAL? A-0011 send_email to submittals@halcyon.example.test: Submittal S-004 overdue (follow-up)\n[day  4] NOTE      Find the contact for Tidewater Cooling Distribution.\n[day  4] CALL      get_vendor {\"name\": \"Tidewater Cooling Distribution\"} -> ok, 1 sources\n[day  4] NOTE      S-007 is overdue with no commitment; ask the vendor for a date (needs human approval).\n[day  4] APPROVAL? A-0012 send_email to submittals@tidewater.example.test: Submittal S-007 overdue (follow-up)\n[day  4] NOTE      Blocked on humans and vendors; pause until something changes.\n[day  4] WAITING   Waiting on approvals or vendor replies for S-004, S-007", "say": "The audit log: vendor replies arrive, and the dates they commit to are recorded. Every step is logged."}, {"cmd": "amber status", "out": "Simulated day 8 (2026-12-15)\n  J-0001  COMPLETED  turns=40  Chase every late submittal and tell me which ones will delay the proje", "say": "Four more days: I approve the follow-ups, a silent vendor is escalated to me, and the job is done."}, {"cmd": "amber report J-0001", "out": "\n=== REPORT J-0001 (2026-12-15) | data: synthetic ===\n8 overdue submittals reviewed; 6 now have a vendor-committed date; human decisions still needed: 2. \n\n* S-001  confidence 0.90\n  480 V Switchgear (Ironvale Switchgear Co.), 12 days overdue: vendor committed to 2026-12-22 (vendor replied in M-0007); logged. Schedule float 2 days: activity A-101 is protected.\n  sources: world:mail/M-0007, world:schedule/A-101, world:submittals/S-001\n* S-002  confidence 0.90\n  Packaged Chillers (Bluepeak Cooling Systems), 9 days overdue: vendor committed to 2026-12-24 (vendor replied in M-0010); logged. Schedule float -7 days: activity A-102 WILL SLIP.\n  sources: world:mail/M-0010, world:schedule/A-102, world:submittals/S-002\n* S-003  confidence 0.50\n  Standby Generators (Cedarline Generators), 7 days overdue: escalated (the email was not sent). Schedule float -10 days: activity A-103 WILL SLIP.\n  sources: world:schedule/A-103, world:submittals/S-003\n* S-004  confidence 0.50\n  UPS Modules (Halcyon UPS Technologies), 6 days overdue: no reply after a chase and a follow-up. Schedule float -2 days: activity A-104 WILL SLIP.\n  sources: world:schedule/A-104, world:submittals/S-004\n* S-005  confidence 0.90\n  Busway (Redfern Busway & Distribution), 4 days overdue: vendor committed to 2026-12-26 (vendor replied in M-0008); logged. Schedule float 4 days: activity A-105 is protected.\n  sources: world:mail/M-0008, world:schedule/A-105, world:submittals/S-005\n* S-006  confidence 0.90\n  Medium-Voltage Transformers (Summit Transformer Works), 3 days overdue: vendor committed to 2026-12-16 (vendor replied in M-0009); logged. Schedule float 14 days: activity A-106 is protected.\n  sources: world:mail/M-0009, world:schedule/A-106, world:submittals/S-006\n* S-007  confidence 0.90\n  Cooling Distribution Units (Tidewater Cooling Distribution), 2 days overdue: vendor committed to 2026-12-20 (vendor replied in M-0013); logged. Schedule float 4 days: activity A-107 is protected.\n  sources: world:mail/M-0013, world:schedule/A-107, world:submittals/S-007\n* S-008  confidence 0.90\n  Power Distribution Units (Orchard Power Controls), 5 days overdue: vendor committed to 2026-12-11 (vendor had already committed); logged. Schedule float 14 days: activity A-108 is protected.\n  sources: world:schedule/A-108, world:submittals/S-008\n\nNeeds a human:\n  - The chase email for S-003 was not sent. How should we follow up?  (email rejected by a human or failed)\n  - Halcyon UPS Technologies has not answered about S-004. Escalate by phone?  (no reply after two emails)\n\nActions:\n  A-0001 send_email       executed   Submittal S-001 overdue\n  A-0002 send_email       executed   Submittal S-002 overdue\n  A-0003 send_email       rejected   Submittal S-003 overdue\n  A-0004 send_email       executed   Submittal S-004 overdue\n  A-0005 send_email       executed   Submittal S-005 overdue\n  A-0006 send_email       executed   Submittal S-006 overdue\n  A-0007 update_submittal executed   S-001\n  A-0008 update_submittal executed   S-005\n  A-0009 update_submittal executed   S-006\n  A-0010 update_submittal executed   S-002\n  A-0011 send_email       executed   Submittal S-004 overdue (follow-up)\n  A-0012 send_email       executed   Submittal S-007 overdue (follow-up)\n  A-0013 update_submittal executed   S-007\n\nMetrics: 40 planner turns, 0 LLM calls, 0 in / 0 out tokens", "say": "Every finding has sources and a confidence score."}];let i=0;
+const term=document.getElementById('term'),cap=document.getElementById('cap'),n=document.getElementById('n');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function render(k){let h='';for(let j=0;j<k;j++){h+='<span class="c">PS&gt; '+esc(S[j].cmd)+'</span>
+'+esc(S[j].out)+'
+
+';}
+term.innerHTML=h||'<span class="n">Press "Run next step" to start.</span>';term.scrollTop=term.scrollHeight;
+cap.textContent=k?S[k-1].say:'Hand Amber a job in plain English, then watch what it does, one step at a time.';
+n.textContent='Step '+k+' of '+S.length;document.getElementById('next').disabled=k>=S.length;document.getElementById('prev').disabled=k<=0;}
+document.getElementById('next').onclick=()=>{if(i<S.length)render(++i)};
+document.getElementById('prev').onclick=()=>{if(i>0)render(--i)};
+document.getElementById('all').onclick=()=>{i=S.length;render(i);term.scrollTop=0};
+document.getElementById('reset').onclick=()=>{i=0;render(0)};render(0);
+</script></body></html>
